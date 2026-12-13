@@ -1,5 +1,8 @@
 # AutoShop MCP
 
+> **FactoryAI** · 下一代电气自动化设备开发平台 ｜ <https://factoryai.ltd/> ｜ ljwscu@gmail.com
+>
+
 让 AI 直改汇川 AutoShop（Inovance AutoShop）工程文件的一个 MCP 服务器，而不是替你在界面上点鼠标。
 
 打个电气上的比方：平时在 AutoShop 里点来点去，等于在触摸屏上按按钮；这套工具是**绕过按钮，直接改柜子里那份"接线图文件"**，改完再让 AutoShop 自己按 **F7 编译**——编译 0 错才算数，不是"看起来进去了"，是编译器认了。
