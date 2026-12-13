@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoshop-mcp"
+version = "1.0.0"
+description = "MCP server that edits Inovance AutoShop project files directly (zero-coordinate), verified by F7 compile"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=1.2,<2",
+    "pywin32>=306; sys_platform == 'win32'",
+    "pywinauto>=0.6.8; sys_platform == 'win32'",
+    "Pillow>=10",
+]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Human Machine Interfaces",
+]
+
+[tool.setuptools]
+py-modules = [
+    "server",
+    "autoshop_core",
+    "autoshop_prog",
+    "autoshop_vars",
+    "autoshop_gvt",
+    "autoshop_ld",
+    "autoshop_merge",
+    "vendor_bridge",
+]

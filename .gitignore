@@ -1,0 +1,26 @@
+# 忽略
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# 可选引擎与本地副本
+engine/
+vendor/
+_bak/
+*.orig
+
+# 本地工程与产物
+*.hcp
+*.gvt
+*.LD
+*.ST
+STTemp/
+*.png
+*.mp4
+*.zip
+mcp.local.json
+.env

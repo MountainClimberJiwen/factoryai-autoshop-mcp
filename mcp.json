@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "autoshop": {
+      "command": "<python.exe 绝对路径>",
+      "args": ["<repo>/server.py"],
+      "env": {
+        "AUTOSHOP_EXE": "<AutoShop.exe 绝对路径>"
+      }
+    }
+  }
+}
