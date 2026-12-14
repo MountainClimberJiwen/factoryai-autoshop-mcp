@@ -49,6 +49,24 @@ def info(hcpp_path: str) -> dict:
             'trailing_bytes': len(raw) - HDR_LEN - comp_sz}
 
 
+def entry_order(hcpp_path: str) -> list:
+    """按容器内记录顺序返回条目名（AutoShop 打包时用的就是工程登记顺序）。"""
+    raw = open(hcpp_path, 'rb').read()
+    if len(raw) < HDR_LEN or raw[:4] != MAGIC:
+        return []
+    version, _uncomp, comp_sz = struct.unpack_from('<HII', raw, 4)
+    file_count = struct.unpack_from('<I', raw, 0x20)[0]
+    dec = zlib.decompress(raw[HDR_LEN:HDR_LEN + comp_sz])
+    enc = _name_enc(version)
+    names, pos = [], 0
+    for _ in range(file_count):
+        rec_len, name_len = struct.unpack_from('<II', dec, pos)
+        nm = _decode(dec[pos + 8:pos + 8 + name_len], enc).replace('/', '\\').lstrip('\\')
+        names.append(nm)
+        pos += rec_len
+    return names
+
+
 def _decode(data: bytes, enc: str) -> str:
     try:
         return data.decode(enc)
@@ -124,15 +142,30 @@ def unpack(hcpp_path: str, out_dir: str) -> dict:
 _PACK_SKIP_EXT = ('.hcpp', '.hcp.xml', '.boot.xml', '.tmp')
 
 
-def pack(project_dir: str, out_hcpp: str, version: int = VER_300) -> dict:
-    """把工程目录打成 .hcpp。主 .hcp 排首位，跳过容器/临时文件。"""
+def pack(project_dir: str, out_hcpp: str, version: int = VER_300,
+         order_from: str = None) -> dict:
+    """把工程目录打成 .hcpp。
+
+    AutoShop 自己打包时只放「工程登记的文件」，并严格按主 .hcp 里 <file> 登记的顺序写条目
+    （实测 ASMCP_P2：54 条目、首条 .hcp 后紧跟 MAIN.ST）。按目录全量打包会被 AutoShop
+    拒绝打开（"工程打不开"）。因此 order_from 传一个 AutoShop 亲生的 .hcpp 时，按它的
+    条目名与顺序打包；未传时退回「.hcp 首位 + 文件名排序」的兼容行为。
+    """
     root = os.path.abspath(project_dir)
     if not os.path.isdir(root):
         return {'ok': False, 'error': 'project dir not found: %s' % root}
     files = [f for f in os.listdir(root)
              if os.path.isfile(os.path.join(root, f))
              and not f.lower().endswith(_PACK_SKIP_EXT)]
-    files.sort(key=lambda f: (0 if f.lower().endswith('.hcp') else 1, f.lower()))
+    if order_from:
+        names = entry_order(order_from)
+        ordered = [n for n in names if os.path.isfile(os.path.join(root, n))]
+        missing = [n for n in names if n not in ordered]
+        if ordered:
+            files = ordered  # 严格照 AutoShop：只放登记文件，多余文件不入包
+    else:
+        missing = []
+        files.sort(key=lambda f: (0 if f.lower().endswith('.hcp') else 1, f.lower()))
     if not files:
         return {'ok': False, 'error': 'no files to pack'}
 
@@ -169,7 +202,8 @@ def pack(project_dir: str, out_hcpp: str, version: int = VER_300) -> dict:
 
     return {'ok': True, 'hcpp': os.path.abspath(out_hcpp), 'bytes': len(out),
             'entry_count': len(files), 'version': '0x%04X' % version,
-            'crc32': '0x%08X' % crc, 'entries': files}
+            'crc32': '0x%08X' % crc, 'entries': files,
+            'order_from': order_from, 'missing': missing}
 
 
 def resolve_workspace(path: str, create: bool = False, auto_pack: bool = False) -> dict:

@@ -1,10 +1,11 @@
 # Changelog
 
 ## 1.0.1 (未发布)
-- 新增 `.hcpp` 单文件容器：`PPCH v0x0200`（GBK 名字、无尾 CRC）与 `v0x0300`（UTF-8 名字、尾 CRC32）双向打包/解包，含 CRC 校验与安全路径检查
-- 新增本机资源目录：机型清单、机型真实指令集（含 `MC_*`）、IEC 类型、系统变量结构、GL20 模块，全部读用户本机 AutoShop 安装
-- 新增可选原生无界面编译后端：`autoshop_native_doctor/compile/inspect`，32 位宿主直接驱动厂商编译器 DLL，实测 0 错误、约 10 秒、零窗口（见 `docs/NATIVE.md`）
-- 工具数 27 → 38
+
+- 新增 `autoshop_hcpp.pack(..., order_from=...)`：按 AutoShop 亲生 `.hcpp` 的条目名与顺序、只打包工程登记文件（AutoShop 自己就是这么打包的）；默认行为仍是 `.hcp` 首位 + 文件名排序。
+- 新增 `scripts/hcpp_open.py`：无人值守地让 AutoShop 界面打开 `.hcpp` 并按窗口文本判定"工程打不开"，用于回归验收。
+- 新增 `scripts/verify_all.ps1` 现场验收脚本（原生体检 / 无界面编译 / `.hcpp` 往返 SHA256 / 指令目录 / AutoShop 打开），实测数据见 `docs/FORMATS.md` 8.4。
+- `docs/FORMATS.md` 增补 8.4 真实产物对照表与 8.5 打开判定说明。
 
 ## 1.0.0
 首个公开版本。
@@ -14,3 +15,4 @@
 - `.LD` 梯形图读取（元素表 + 网络行号表 + 回写一致性；CLDBlock / 内嵌 ST 明确报错）
 - 命令行开工程、真键击 F7 编译、逐块 `.rst` 判错、Ctrl+S 保存
 - 可选第三方引擎桥接：新建工程、关态批量生成、离线读正文、编译验收
+

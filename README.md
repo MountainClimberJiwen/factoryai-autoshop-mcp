@@ -116,9 +116,9 @@ python server.py --selftest
 |---|---|
 | `autoshop_hcpp_info(hcpp)` | 只读容器头：magic/版本/条目数/压缩尺寸/尾 CRC 是否匹配 |
 | `autoshop_hcpp_unpack(hcpp, out_dir)` | 解包（`PPCH v0x0200` 与 `v0x0300`），校验 CRC32，返回主 `.hcp` |
-| `autoshop_hcpp_pack(project_dir, out_hcpp, version)` | 打包，主 `.hcp` 排首条，跳过 `.hcpp/.hcp.xml/.boot.xml/.tmp` |
+| `autoshop_hcpp_pack(project_dir, out_hcpp, version, order_from)` | 打包；`order_from` 传 AutoShop 亲生的 `.hcpp` 时按它的条目与顺序、只放登记文件（AutoShop 的原始做法） |
 
-格式细节见 [`docs/FORMATS.md`](docs/FORMATS.md#hcpp)。实测：本机 `ASMCP_P2` 76 个条目打包后解回，逐文件 SHA256 全等，尾 CRC 校验通过。
+格式细节见 [`docs/FORMATS.md`](docs/FORMATS.md#hcpp)。实测：本机 `ASMCP_P2` 打包后解回逐文件 SHA256 全等、尾 CRC 校验通过；生成的 `.hcpp` 在 AutoShop V4.12.0.2 里用「文件→打开」能正常打开工程树（54 条真实顺序与 76 条目录顺序两版都过，对照表见 `docs/FORMATS.md` 8.4）。
 
 ### 本机资源目录（零幻觉，读用户自己装的 AutoShop）
 
@@ -206,3 +206,4 @@ autoshop_save()
 本仓库不打包其二进制；`.hcpp` 容器格式与机型指令库解析为独立实现。
 
 AutoShop、Inovance、Easy521 等名称归汇川技术所有；本项目与汇川无隶属关系，仅做离线文件与自动化研究。
+

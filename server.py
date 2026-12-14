@@ -303,11 +303,11 @@ if mcp:
         return json.dumps(_wrap(H.unpack, hcpp, out_dir), ensure_ascii=False)
 
     @mcp.tool()
-    def autoshop_hcpp_pack(project_dir: str, out_hcpp: str, version: str = '0x0300') -> str:
-        """把工程目录打成单文件 .hcpp。主 .hcp 排第一条；跳过 .hcpp/.hcp.xml/.boot.xml/.tmp。
+    def autoshop_hcpp_pack(project_dir: str, out_hcpp: str, version: str = '0x0300', order_from: str = '') -> str:
+        """把工程目录打成单文件 .hcpp。order_from 给一个 AutoShop 亲生的 .hcpp 时，按它的条目名与顺序、只放登记文件（AutoShop 就是这样打的）；不给则 .hcp 排第一条 + 文件名排序，跳过 .hcpp/.hcp.xml/.boot.xml/.tmp。
         version 取 0x0300（UTF-8 名字 + 尾 CRC，AutoShop V4.12 默认）或 0x0200（GBK 名字、无尾 CRC）。"""
         import autoshop_hcpp as H
-        return json.dumps(_wrap(H.pack, project_dir, out_hcpp, int(version, 16)), ensure_ascii=False)
+        return json.dumps(_wrap(H.pack, project_dir, out_hcpp, int(version, 16), order_from or None), ensure_ascii=False)
 
     # ---------- 本机资源目录（零幻觉：机型 / 指令 / 类型 / 系统变量 / GL20） ----------
 
@@ -361,5 +361,7 @@ if __name__ == '__main__':
     else:
         print('缺少 mcp 依赖：pip install "mcp>=1.2"', file=sys.stderr)
         sys.exit(2)
+
+
 
 

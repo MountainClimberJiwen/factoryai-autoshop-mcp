@@ -147,3 +147,25 @@ u32 recLen | u32 nameLen | name(GBK@0x0200 / UTF-8@0x0300) | u32 dataLen | data
 - 解析时按 `recLen` 前进（`recLen` 含填充，不等于 `12+nameLen+dataLen`），否则会错位。
 - 名字里的 `/` 统一转 `\`，解包必须做路径越界检查。
 - `0x0200` 的 CRC 字段历史上不写入，只按 `0x0300` 校验。
+
+### 8.4 与 AutoShop 真实产物的对照（V4.12.0.2 实测）
+
+以 `Documents\sa37\ASMCP_P2\ASMCP_P2.hcpp`（AutoShop 自己打包，35,055 B）为基准：
+
+| 项 | AutoShop 打的 | 按目录全量排序打的 |
+|---|---|---|
+| 条目数 | 54 | 76 |
+| 首条 | `ASMCP_P2.hcp` | `ASMCP_P2.hcp` |
+| 第二~N 条 | `MAIN.ST`、`SBR_001.ST`…（工程登记顺序） | `_SYS_CAN.svt`、`_SYS_COM.svt`…（文件名排序） |
+| 多余文件 | 无 | `.svt/.prg/.datBAK/.idx/.csv` 等 22 个非登记文件 |
+| 解压后 | 58,964 B | 93,635 B |
+| 尾 4 字节 | 非 0（`58 C6 7E 12`），旧样本 `SA29BF.hcpp` 为 0 | 0 |
+
+结论与做法：
+- 头部布局、条目记录布局（`u32 recLen / u32 nameLen / name / u32 dataLen / data`）两者完全一致；把真实 `.hcpp` 解出的内容按原条目名与原顺序重新打包，**解压流逐字节等于**真实产物（仅尾 4 字节不同）。这说明容器结构本身没问题，尾 4 字节不是必须校验项。
+- 打出来的两个版本（54 条真实顺序 / 76 条目录排序）都通过了 AutoShop 界面"文件→打开"实测，窗口标题变成 `AutoShop V4.12.0.2 <路径> - [MAIN]`，工程树完整。
+- 想 1:1 还原 AutoShop 的产物，用 `pack(project_dir, out_hcpp, order_from=<AutoShop 亲生的 .hcpp>)`：只放登记文件、保持登记顺序。
+
+### 8.5 安全打开 .hcpp（自动化验收）
+
+`scripts/hcpp_open.py`：杀残留 AutoShop → 启动 → 等"打开"对话框 → 组合框填入绝对路径 → Enter → 每 0.3 s 扫窗口，命中"打不开/文件名无效/打开失败"即判失败，抓到主窗口标题含工程名即判成功。没有坐标点击，弹窗一律按文本判定。
