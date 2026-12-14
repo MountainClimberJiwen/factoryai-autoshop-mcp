@@ -65,3 +65,28 @@ MCP 侧新增三个工具：
   本仓库**不打包它的二进制**，也不打包任何厂商 DLL，用户在自己机器上构建。
 - 厂商 DLL 归汇川技术所有，运行时只加载用户本机已安装的那一份。
 - 装不上时不必强求：`autoshop_compile`（F7 键击）仍然可用。
+
+## 梯形图（LD）零界面写入 —— 用指令表交给 AutoShop 内核排版
+
+不再解析 `.LD` 二进制，也不点界面：把网络描述成指令表（IL），调 AutoShop 内核的「IL→梯形图 + 存盘」接口。
+
+```powershell
+$env:AUTOSHOP_NATIVE_WORKER='<...>\InovanceAutoshop.Worker.exe'
+$env:AUTOSHOP_ENGINE_DIR='<AutoShop 安装目录>'
+```
+
+```python
+import autoshop_native as N
+nets = [
+    {"comment": "起步自保", "il": "LD X0\nOR Y0\nAND X1\nOUT Y0"},
+    {"comment": "两触点串联", "il": "LD X2\nAND X3\nOUT Y1"},
+]
+N.write_ladder(r'<工程目录或 .hcp/.hcpp>', 'SBR_LD1', nets)   # 建/覆盖一块 LD
+N.read_pou(r'<工程目录>', 'SBR_LD1')                           # 反编回 IL 核对
+```
+
+MCP 侧工具：`autoshop_native_write_ld(project, block, networks, kind)`、`autoshop_native_read_pou(project, block, kind)`。
+
+支持指令：`LD/AND/OR/OUT/ANB/ORB/MPS/MRD/MPP/CALL/CALL_FB` 等；`networks` 每项可带 `comment` 作为网络标题（AutoShop 里显示为「网络1 起步自保」）。
+
+本机实测（V4.12.0.2，Easy521 工程 `ASMCP_P2` 副本）：新建 `SBR_LD1` 两块网络 → 文件 1,125 B → 内核回读 IL 一致 → 无界面编译 `0 错误 / 0 警告`、步数 53→91 → AutoShop 打开后工程树出现「网络1 起步自保」「网络2 两触点串联」。

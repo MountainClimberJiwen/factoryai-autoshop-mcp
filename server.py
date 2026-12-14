@@ -284,6 +284,32 @@ if mcp:
         import autoshop_native as N
         return json.dumps(_wrap(N.inspect_project, project), ensure_ascii=False)
 
+    @mcp.tool()
+    def autoshop_native_write_ld(project: str, block: str, networks: str,
+                                 kind: str = '', autoshop_dir: str = '') -> str:
+        """用指令表（IL）写一块梯形图，零窗口，排版与存盘交给 AutoShop 内核。
+
+        照工程师画图的思路写指令，不需要拼 .LD 二进制：
+          networks 传 JSON 数组，每项 {"comment": "网络标题", "il": "LD X0\\nAND X1\\nOUT Y0"}；
+          也可以直接传一整段 IL 字符串（整块当一个网络序列）。
+        支持 LD/AND/OR/OUT/ANB/ORB/MPS/MRD/MPP/CALL/CALL_FB 等；写完会回读 IL 做往返校验。
+        """
+        import autoshop_native as N
+        try:
+            nets = json.loads(networks)
+        except Exception:
+            nets = networks
+        return json.dumps(_wrap(N.write_ladder, project, block, nets,
+                                autoshop_dir=autoshop_dir, kind=kind), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_native_read_pou(project: str, block: str, kind: str = '',
+                                 autoshop_dir: str = '') -> str:
+        """原生读 POU：把 .LD 反编成指令表、把 .ST 读成源码（不打开界面）。"""
+        import autoshop_native as N
+        return json.dumps(_wrap(N.read_pou, project, block, kind, autoshop_dir),
+                          ensure_ascii=False)
+
     # ---------- .hcpp 容器：打包 / 解包（纯文件格式，不需要 AutoShop 运行） ----------
 
     @mcp.tool()

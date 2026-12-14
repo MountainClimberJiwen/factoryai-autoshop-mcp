@@ -106,6 +106,8 @@ python server.py --selftest
 |---|---|
 | `autoshop_native_doctor()` | 体检：32 位宿主、AutoShop 版本、10 个厂商 DLL、LLVM 工具链 |
 | `autoshop_native_compile(project)` | 零窗口编译 `.hcp/.hcpp/目录`，返回 errorCount + 逐条诊断 |
+| `autoshop_native_write_ld(project, block, networks)` | 用指令表（IL）写/重画一块梯形图，排版交给 AutoShop 内核，零界面 |
+| `autoshop_native_read_pou(project, block)` | 反编 `.LD` 成指令表、读 `.ST` 源码（零界面） |
 | `autoshop_native_inspect(project)` | 只读盘点：机型/架构/容量/POU 清单 |
 
 本机实测：`errorCount=0`、`53 步 / 200000 容量`、约 10 秒，全程无窗口无按键。没装后端时这几个工具返回明确提示，不影响 F7 路径。
@@ -206,4 +208,5 @@ autoshop_save()
 本仓库不打包其二进制；`.hcpp` 容器格式与机型指令库解析为独立实现。
 
 AutoShop、Inovance、Easy521 等名称归汇川技术所有；本项目与汇川无隶属关系，仅做离线文件与自动化研究。
+
 

@@ -132,3 +132,52 @@ def inspect_project(project: str, autoshop_dir: str = '') -> dict:
         return r
     finally:
         w.close()
+
+
+def write_ladder(project: str, block: str, networks, autoshop_dir: str = '',
+                 kind: str = '', pack: bool = None) -> dict:
+    """用指令表（IL）写一块梯形图，排版交给 AutoShop 内核，零窗口。
+
+    networks: [{"comment": "启动保持", "il": "LD X0\nOR Y0\nAND X1\nOUT Y0"}, ...]
+              也可以直接给一段 IL 字符串（整体当一块）。
+    """
+    p = os.path.abspath(os.path.expanduser(project))
+    if not os.path.exists(p):
+        return {'ok': False, 'error': 'project not found: %s' % p}
+    if isinstance(networks, str):
+        args = {'projectPath': p, 'pouName': block, 'ladderIl': networks}
+    else:
+        args = {'projectPath': p, 'pouName': block, 'networks': networks}
+    if kind:
+        args['pouKind'] = kind.upper()
+    if pack is not None:
+        args['packHcpp'] = bool(pack)
+    try:
+        w = Worker(autoshop_dir=autoshop_dir)
+    except Exception as e:
+        return {'ok': False, 'error': '%s: %s' % (type(e).__name__, e), 'worker': worker_path()}
+    try:
+        r = w.call('write_ladder_il', args)
+        r['backend'] = 'native-worker'
+        return r
+    finally:
+        w.close()
+
+
+def read_pou(project: str, block: str, kind: str = '', autoshop_dir: str = '') -> dict:
+    p = os.path.abspath(os.path.expanduser(project))
+    if not os.path.exists(p):
+        return {'ok': False, 'error': 'project not found: %s' % p}
+    args = {'projectPath': p, 'pouName': block}
+    if kind:
+        args['pouKind'] = kind.upper()
+    try:
+        w = Worker(autoshop_dir=autoshop_dir)
+    except Exception as e:
+        return {'ok': False, 'error': '%s: %s' % (type(e).__name__, e), 'worker': worker_path()}
+    try:
+        r = w.call('read_pou', args)
+        r['backend'] = 'native-worker'
+        return r
+    finally:
+        w.close()
