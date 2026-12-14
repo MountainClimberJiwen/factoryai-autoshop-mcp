@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 (未发布)
+- 新增 `.hcpp` 单文件容器：`PPCH v0x0200`（GBK 名字、无尾 CRC）与 `v0x0300`（UTF-8 名字、尾 CRC32）双向打包/解包，含 CRC 校验与安全路径检查
+- 新增本机资源目录：机型清单、机型真实指令集（含 `MC_*`）、IEC 类型、系统变量结构、GL20 模块，全部读用户本机 AutoShop 安装
+- 新增可选原生无界面编译后端：`autoshop_native_doctor/compile/inspect`，32 位宿主直接驱动厂商编译器 DLL，实测 0 错误、约 10 秒、零窗口（见 `docs/NATIVE.md`）
+- 工具数 27 → 38
+
 ## 1.0.0
 首个公开版本。
 

@@ -261,6 +261,89 @@ if mcp:
         import autoshop_ld as L
         return json.dumps(_wrap(L.read_block, project, block), ensure_ascii=False)
 
+    # ---------- 可选：原生无界面编译后端（32 位宿主 + 厂商编译器 DLL） ----------
+
+    @mcp.tool()
+    def autoshop_native_doctor() -> str:
+        """体检原生后端：宿主进程位数、AutoShop 版本、10 个厂商 DLL 是否装载、LLVM 工具链是否齐。
+        未装后端时返回 ok=false 与设置方法（AUTOSHOP_NATIVE_WORKER）。"""
+        import autoshop_native as N
+        return json.dumps(_wrap(N.doctor), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_native_compile(project: str) -> str:
+        """零窗口零弹窗编译（不需要 AutoShop 在跑、不需要按键）：
+        project 可为 .hcp / .hcpp / 工程目录；返回 errorCount、逐条诊断、步占用与容量汇总。
+        ⚠ 需先配置 AUTOSHOP_NATIVE_WORKER；没配就先用 autoshop_compile（F7 键击路径）。"""
+        import autoshop_native as N
+        return json.dumps(_wrap(N.compile_project, project), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_native_inspect(project: str) -> str:
+        """原生只读盘点：机型、架构、容量、POU 清单与字节数（同样支持 .hcpp）。"""
+        import autoshop_native as N
+        return json.dumps(_wrap(N.inspect_project, project), ensure_ascii=False)
+
+    # ---------- .hcpp 容器：打包 / 解包（纯文件格式，不需要 AutoShop 运行） ----------
+
+    @mcp.tool()
+    def autoshop_hcpp_info(hcpp: str) -> str:
+        """只读 .hcpp 头：magic/版本/条目数/压缩尺寸/尾 CRC 是否齐全，不解包。"""
+        import autoshop_hcpp as H
+        return json.dumps(_wrap(H.info, hcpp), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_hcpp_unpack(hcpp: str, out_dir: str = '') -> str:
+        """解包 .hcpp（支持 PPCH v0x0200 与 v0x0300）：校验 CRC32，逐条落地，返回主 .hcp 路径。
+        out_dir 留空则解到 <同名>_project。"""
+        import autoshop_hcpp as H
+        if not out_dir:
+            import os as _os
+            out_dir = _os.path.splitext(hcpp)[0] + '_project'
+        return json.dumps(_wrap(H.unpack, hcpp, out_dir), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_hcpp_pack(project_dir: str, out_hcpp: str, version: str = '0x0300') -> str:
+        """把工程目录打成单文件 .hcpp。主 .hcp 排第一条；跳过 .hcpp/.hcp.xml/.boot.xml/.tmp。
+        version 取 0x0300（UTF-8 名字 + 尾 CRC，AutoShop V4.12 默认）或 0x0200（GBK 名字、无尾 CRC）。"""
+        import autoshop_hcpp as H
+        return json.dumps(_wrap(H.pack, project_dir, out_hcpp, int(version, 16)), ensure_ascii=False)
+
+    # ---------- 本机资源目录（零幻觉：机型 / 指令 / 类型 / 系统变量 / GL20） ----------
+
+    @mcp.tool()
+    def autoshop_models() -> str:
+        """列出本机 AutoShop 支持的机型（来自安装目录 device\\*.dll），返回 dll 文件名与机型名。"""
+        import autoshop_catalog as K
+        return json.dumps(_wrap(K.models), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_instructions(model: str, query: str = '', limit: int = 20) -> str:
+        """查机型真实指令集：mnemonic、中文说明、操作数（名字/类型/IO 方向），外加该 CPU 全部 MC_* 运动指令名。
+        数据来源=本机 device\\<机型>.dll 内嵌的 INSTRUCTION_DESC，不是模型记忆。
+        query 为空返回指令总数与前 limit 条；有 query 按助记符/中文说明模糊匹配。"""
+        import autoshop_catalog as K
+        return json.dumps(_wrap(K.instructions, model, query, limit), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_types() -> str:
+        """列标准 IEC 类型（BOOL/INT/DINT/REAL…）与系统数据类型成员；来源 xml\\SysDataTypeDef.xml。"""
+        import autoshop_catalog as K
+        return json.dumps(_wrap(K.types), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_sysvars() -> str:
+        """列系统变量结构（_SYS_INFO/_SYS_COM/_SYS_ETHERNET… 的成员类型与偏移）；来源 xml\\SysVarDef.xml。"""
+        import autoshop_catalog as K
+        return json.dumps(_wrap(K.sysvars), ensure_ascii=False)
+
+    @mcp.tool()
+    def autoshop_modules() -> str:
+        """列 GL20 本地扩展模块目录（型号、功率、通道数、EDS 文件）；来源 sys\\localModule.xml。"""
+        import autoshop_catalog as K
+        return json.dumps(_wrap(K.modules), ensure_ascii=False)
+
+
 
 def selftest():
     print('[1] status:', json.dumps(_wrap(C.status), ensure_ascii=False))

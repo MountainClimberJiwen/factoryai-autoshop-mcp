@@ -100,6 +100,38 @@ python server.py --selftest
 | `autoshop_ld_list(project)` | 列 `.LD` |
 | `autoshop_ld_read(project, block)` | 拆梯形图元素表 + 网络行号表 + 回写一致性 |
 
+### 原生无界面编译（可选，需自建后端，见 `docs/NATIVE.md`）
+
+| 工具 | 作用 |
+|---|---|
+| `autoshop_native_doctor()` | 体检：32 位宿主、AutoShop 版本、10 个厂商 DLL、LLVM 工具链 |
+| `autoshop_native_compile(project)` | 零窗口编译 `.hcp/.hcpp/目录`，返回 errorCount + 逐条诊断 |
+| `autoshop_native_inspect(project)` | 只读盘点：机型/架构/容量/POU 清单 |
+
+本机实测：`errorCount=0`、`53 步 / 200000 容量`、约 10 秒，全程无窗口无按键。没装后端时这几个工具返回明确提示，不影响 F7 路径。
+
+### 单文件容器 `.hcpp`（纯文件格式，不需要 AutoShop 在跑）
+
+| 工具 | 作用 |
+|---|---|
+| `autoshop_hcpp_info(hcpp)` | 只读容器头：magic/版本/条目数/压缩尺寸/尾 CRC 是否匹配 |
+| `autoshop_hcpp_unpack(hcpp, out_dir)` | 解包（`PPCH v0x0200` 与 `v0x0300`），校验 CRC32，返回主 `.hcp` |
+| `autoshop_hcpp_pack(project_dir, out_hcpp, version)` | 打包，主 `.hcp` 排首条，跳过 `.hcpp/.hcp.xml/.boot.xml/.tmp` |
+
+格式细节见 [`docs/FORMATS.md`](docs/FORMATS.md#hcpp)。实测：本机 `ASMCP_P2` 76 个条目打包后解回，逐文件 SHA256 全等，尾 CRC 校验通过。
+
+### 本机资源目录（零幻觉，读用户自己装的 AutoShop）
+
+| 工具 | 作用 | 数据来源 |
+|---|---|---|
+| `autoshop_models()` | 50 个机型清单 | `device\*.dll` |
+| `autoshop_instructions(model, query, limit)` | 该 CPU 真实指令：助记符/中文说明/操作数，另含全部 `MC_*` 运动指令名 | 机型 DLL 内嵌 `<INSTRUCTION_DESC>` |
+| `autoshop_types()` | 标准 IEC 类型 + 124 个系统数据类型成员 | `xml\SysDataTypeDef.xml` |
+| `autoshop_sysvars()` | 系统变量结构（`_SYS_INFO/_SYS_COM/_SYS_ETHERNET`…） | `xml\SysVarDef.xml` |
+| `autoshop_modules()` | 79 个 GL20 扩展模块（功率/通道/EDS） | `sys\localModule.xml` |
+
+实测 `autoshop_instructions("H5U")` 返回 802 条指令、101 个 `MC_*` 名字——**指令怎么写，问本机，不问模型**。
+
 ### 程序级（开窗/编译/保存，零坐标）
 
 | 工具 | 作用 |
@@ -169,5 +201,8 @@ autoshop_save()
 
 本项目 MIT。可选引擎来自 [Ryder109/AutoshopCtrl_MCP](https://github.com/Ryder109/AutoshopCtrl_MCP)（MIT），
 仅通过进程调用，不复制其代码；其许可证与版权声明见上游仓库。
+
+原生编译后端的思路与协议参考 [jkdodin2003/inovance-autoshop-mcp](https://github.com/jkdodin2003/inovance-autoshop-mcp)（MIT），
+本仓库不打包其二进制；`.hcpp` 容器格式与机型指令库解析为独立实现。
 
 AutoShop、Inovance、Easy521 等名称归汇川技术所有；本项目与汇川无隶属关系，仅做离线文件与自动化研究。
